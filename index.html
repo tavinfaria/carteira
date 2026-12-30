@@ -1,0 +1,285 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Carteira">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#f2f3f7" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="manifest" href="manifest.json">
+<style>:root{color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);background:#f2f3f7}
+@media (prefers-color-scheme:dark){:root{background:#000}}
+body{margin:0;min-height:100vh}[hidden]{display:none!important}img{max-width:100%}</style>
+</head>
+<body>
+<title>Minha Carteira</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@700&display=swap">
+<meta name="claude:search" content="Carteira de cartões no estilo do app Carteira do iPhone. Cadastre cartões, toque em um deles e registre as compras feitas nele, com total do mês. Os cartões aparecem empilhados.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+/* layout: coluna única estreita; pilha de cartões; cartão aberto no topo com extrato embaixo */
+:root{--bg:#f2f3f7;--panel:#fff;--fg:#12131a;--muted:#696d7c;--line:#e1e3ea;--accent:#1463f3;--on-accent:#fff;--danger:#c4232f;
+--font:-apple-system,BlinkMacSystemFont,"Inter",system-ui,sans-serif}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#000;--panel:#1b1c22;--fg:#f3f4f8;--muted:#9b9eac;--line:#2e3039;--accent:#4d8dff;--on-accent:#04122e;--danger:#ff6b73;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#000;--panel:#1b1c22;--fg:#f3f4f8;--muted:#9b9eac;--line:#2e3039;--accent:#4d8dff;--on-accent:#04122e;--danger:#ff6b73;color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--fg);font:16px/1.45 var(--font);padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+main{max-width:420px;margin:0 auto;padding-block:20px 40px;display:flex;flex-direction:column;gap:18px}
+header{display:flex;align-items:center;justify-content:space-between}
+h1{font-family:"Space Grotesk",var(--font);font-weight:700;font-size:30px;margin:0;letter-spacing:-.02em}
+h2{font-size:19px;margin:0 0 12px}
+button{font:inherit;color:inherit;cursor:pointer}
+.round{width:36px;height:36px;border-radius:50%;border:0;background:var(--panel);font-size:22px;line-height:1}
+.btn{border:0;border-radius:12px;background:var(--accent);color:var(--on-accent);font-weight:600;padding:12px 16px}
+.link{border:0;background:none;color:var(--accent);padding:4px 0}
+.del{color:var(--danger)}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.stack{display:flex;flex-direction:column}
+.card{display:flex;flex-direction:column;justify-content:space-between;width:100%;aspect-ratio:1.586;border:0;border-radius:16px;padding:16px 20px;text-align:left;color:#fff;box-shadow:0 -3px 14px rgb(0 0 0/.25);position:relative;transition:transform .2s,margin .25s;flex:none}
+.stack .card + .card{margin-top:-45%}
+.stack .card:hover{transform:translateY(-8px)}
+.card .top{display:flex;justify-content:space-between;gap:12px;font-weight:700}
+.card .top span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.card .bot{display:flex;justify-content:space-between;align-items:end;gap:12px;font-variant-numeric:tabular-nums}
+.card .net{font-style:italic;font-weight:800}
+.card.photo{display:block;aspect-ratio:auto;padding:0;overflow:hidden;background:none}
+.card.photo img{display:block;width:100%;height:auto}
+.months{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.months strong::first-letter{text-transform:uppercase}
+.months button{border:0;background:var(--bg);border-radius:50%;width:34px;height:34px;font-size:20px}
+input[type=file]{padding:8px;font-size:14px}
+.row{display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px}
+.panel{background:var(--panel);border-radius:16px;padding:16px}
+form{display:grid;gap:10px}
+label{display:grid;gap:4px;font-size:13px;color:var(--muted);min-width:0}
+input,select{font:16px var(--font);color:var(--fg);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px;width:100%;min-width:0}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.colors{display:flex;gap:10px;flex-wrap:wrap}
+.colors button{width:34px;height:34px;border-radius:50%;border:2px solid var(--line)}
+.colors button[aria-pressed="true"]{box-shadow:0 0 0 3px var(--accent)}
+.total{font-size:32px;font-weight:700;font-variant-numeric:tabular-nums}
+.muted{color:var(--muted);font-size:14px}
+ul{list-style:none;margin:0;padding:0}
+li{display:flex;gap:12px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
+li .d{flex:1;min-width:0;overflow-wrap:anywhere}
+li b{font-variant-numeric:tabular-nums;white-space:nowrap}
+li button{border:0;background:none;color:var(--muted);font-size:18px;padding:4px 6px}
+li button.sure{color:var(--danger);font-size:13px;font-weight:700}
+.empty{text-align:center;padding:36px 16px;display:grid;gap:14px}
+#msg{color:var(--danger);font-size:14px;min-height:0}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+
+<main>
+  <header><h1>Carteira</h1><button class="round" id="add" aria-label="Adicionar cartão">+</button></header>
+  <div id="msg" role="alert"></div>
+  <div id="view"><p class="muted">Abrindo sua carteira…</p></div>
+</main>
+
+<script>
+const $=s=>document.querySelector(s);
+const view=$('#view'), msg=$('#msg');
+const brl=new Intl.NumberFormat('pt-BR',{style:'currency',currency:'BRL'});
+const COLORS=[['#1c1c1e','#48484a'],['#5b0f9e','#9b3fe0'],['#c45100','#ff8a1f'],['#9e0f1f','#e0323f'],['#0b3d91','#2a7de1'],['#0d5c3a','#1fa56b']];
+let items=[], open=null, mode='wallet', col=null, assets=null, ready=false, month=null;
+
+function el(tag,props={},...kids){const e=document.createElement(tag);for(const[k,v]of Object.entries(props)){if(k==='class')e.className=v;else if(k.startsWith('on'))e[k]=v;else e.setAttribute(k,v)}e.append(...kids);return e}
+const uid=p=>p+Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const today=()=>{const d=new Date();return new Date(d-d.getTimezoneOffset()*6e4).toISOString().slice(0,10)};
+const cards=()=>items.filter(i=>i.t==='card').sort((a,b)=>a.at-b.at);
+const buys=c=>items.filter(i=>i.t==='buy'&&i.card===c).sort((a,b)=>b.date.localeCompare(a.date)||b.at-a.at);
+
+/* armazenamento: banco privado do artefato; se indisponível, este navegador */
+const local={load(){try{return JSON.parse(localStorage.getItem('carteira'))||[]}catch{return[]}},
+  save(){try{localStorage.setItem('carteira',JSON.stringify(items));return true}catch{return false}}};
+async function put(item){
+  msg.textContent='';
+  if(col){try{const{id,...data}=item;await col.doc(id).set(data);items=[...items.filter(i=>i.id!==id),item];render();return true}
+    catch{msg.textContent='Não foi possível salvar. Verifique a conexão e tente de novo.';return false}}
+  items=[...items.filter(i=>i.id!==item.id),item];
+  if(!local.save())msg.textContent='Este navegador não está guardando dados. Eles somem ao fechar a página.';
+  render();return true;
+}
+async function drop(ids){
+  msg.textContent='';
+  try{if(col)for(const id of ids)await col.doc(id).delete();
+    items=items.filter(i=>!ids.includes(i.id));if(!col)local.save();render()}
+  catch{msg.textContent='Não foi possível apagar. Tente de novo.'}
+}
+
+/* botão que pede um segundo toque antes de apagar */
+function confirmBtn(label,sure,cls,action){
+  const b=el('button',{type:'button',class:cls,'aria-label':sure},label);let armed=false,t;
+  b.onclick=()=>{if(armed){clearTimeout(t);b.disabled=true;action();return}
+    armed=true;b.textContent=sure;b.classList.add('sure');
+    t=setTimeout(()=>{armed=false;b.textContent=label;b.classList.remove('sure')},3000)};
+  return b;
+}
+
+/* retângulo do cartão: ignora fundo claro ou transparente, se os 4 cantos forem fundo */
+function trim(g,w,h){
+  const d=g.getImageData(0,0,w,h).data, full={x:0,y:0,w,h};
+  const bg=(x,y)=>{const i=(y*w+x)*4;return d[i+3]<20||(d[i]>232&&d[i+1]>232&&d[i+2]>232)};
+  if(![[0,0],[w-1,0],[0,h-1],[w-1,h-1]].every(([x,y])=>bg(x,y)))return full;
+  /* uma linha só conta como cartão se tiver vários pixels que não são fundo (ignora sujeira) */
+  const row=y=>{let n=0;for(let x=0;x<w;x++)if(!bg(x,y)&&++n>w*.2)return true;return false};
+  const column=x=>{let n=0;for(let y=0;y<h;y++)if(!bg(x,y)&&++n>h*.2)return true;return false};
+  let t=0,b=h-1,l=0,r=w-1;
+  while(t<b&&!row(t))t++;while(b>t&&!row(b))b--;while(l<r&&!column(l))l++;while(r>l&&!column(r))r--;
+  if(r-l<w*.3||b-t<h*.3)return full;
+  return{x:l+1,y:t+1,w:r-l-1,h:b-t-1};
+}
+
+/* foto do cartão: recorta na proporção do cartão e reduz antes de guardar */
+async function prepare(file){
+  const url=URL.createObjectURL(file);
+  try{
+    const im=new Image();im.src=url;await im.decode();
+    /* tira o fundo branco ou transparente em volta, deita fotos em pé e arredonda os cantos */
+    const W=im.naturalWidth,H=im.naturalHeight,a=Math.min(1,1600/Math.max(W,H));
+    const raw=document.createElement('canvas');raw.width=Math.round(W*a);raw.height=Math.round(H*a);
+    const rg=raw.getContext('2d');rg.drawImage(im,0,0,raw.width,raw.height);
+    const box=trim(rg,raw.width,raw.height);
+    const up=box.h>box.w,long=Math.max(box.w,box.h),short=Math.min(box.w,box.h);
+    const isCard=long/short>1.48&&long/short<1.7;
+    const k=Math.min(1,(col?1000:640)/long);
+    const lw=isCard?(col?1000:640):Math.round(long*k), lh=isCard?Math.round(lw/1.586):Math.round(short*k);
+    const cv=document.createElement('canvas');cv.width=lw;cv.height=lh;
+    const g=cv.getContext('2d');
+    g.beginPath();
+    const r=lw*.037;g.moveTo(r,0);g.arcTo(lw,0,lw,lh,r);g.arcTo(lw,lh,0,lh,r);g.arcTo(0,lh,0,0,r);g.arcTo(0,0,lw,0,r);g.clip();
+    if(up){g.translate(lw,0);g.rotate(Math.PI/2);g.drawImage(raw,box.x,box.y,box.w,box.h,0,0,lh,lw)}
+    else g.drawImage(raw,box.x,box.y,box.w,box.h,0,0,lw,lh);
+    if(!col)return cv.toDataURL('image/jpeg',.85);
+    if(!assets)throw new Error('sem envio');
+    const blob=await new Promise(r=>cv.toBlob(r,'image/webp',.85));
+    return (await assets.upload(blob)).id;
+  }finally{URL.revokeObjectURL(url)}
+}
+const src=img=>img.startsWith('data:')?img:'/_blob/'+img;
+const forget=img=>{if(img&&assets&&!img.startsWith('data:'))assets.delete(img).catch(()=>{})};
+const IMG_ERR='Não foi possível usar essa imagem. Tente uma foto em JPG ou PNG.';
+
+const addMonths=(ym,n)=>{const[y,m]=ym.split('-').map(Number);return new Date(Date.UTC(y,m-1+n,1)).toISOString().slice(0,7)};
+const monthName=ym=>new Date(ym+'-15T12:00:00').toLocaleDateString('pt-BR',{month:'long',year:'numeric'});
+function cardEl(c,onclick){
+  if(c.img)return el('button',{type:'button',class:'card photo','aria-label':'Cartão '+(cards().findIndex(x=>x.id===c.id)+1),onclick},
+    el('img',{src:src(c.img),alt:''}));
+  const[a,b]=COLORS[c.color]||COLORS[0];
+  const e=el('button',{type:'button',class:'card','aria-label':`${c.name}, final ${c.last4}`,onclick},
+    el('div',{class:'top'},el('span',{},c.name),el('span',{},c.bank||'')),
+    el('div',{class:'bot'},el('div',{},'•••• '+c.last4),el('div',{class:'net'},c.net)));
+  e.style.background=`linear-gradient(135deg,${a},${b})`;
+  return e;
+}
+function field(label,attrs){const i=el('input',attrs);return[el('label',{},label,i),i]}
+
+function render(){
+  view.replaceChildren();
+  if(!ready)return view.append(el('p',{class:'muted'},'Abrindo sua carteira…'));
+  if(mode==='new')return renderNew();
+  const list=cards(), cur=list.find(c=>c.id===open);
+  if(cur)return renderCard(cur);
+  if(!list.length)return view.append(el('div',{class:'panel empty'},
+    el('div',{},'Nenhum cartão ainda.'),el('div',{class:'muted'},'Cadastre um cartão e toque nele para registrar compras.'),
+    el('button',{class:'btn',onclick:()=>{mode='new';render()}},'Adicionar cartão')));
+  view.append(el('div',{class:'stack'},...list.map(c=>cardEl(c,()=>{open=c.id;month=null;render();scrollTo(0,0)}))));
+}
+
+function renderNew(){
+  const[lf,file]=field('Imagem do cartão',{id:'f',type:'file',accept:'image/*',required:''});
+  const save=el('button',{class:'btn'},'Salvar cartão');
+  const form=el('form',{},lf,
+    el('div',{class:'muted'},'Use uma imagem só do cartão, sem fundo em volta. Se for foto do seu cartão, cubra o número, o nome e o CVV antes.'),save,
+    el('button',{type:'button',class:'link',onclick:()=>{mode='wallet';msg.textContent='';render()}},'Cancelar'));
+  form.onsubmit=async ev=>{ev.preventDefault();save.disabled=true;save.textContent='Salvando…';
+    const retry=()=>{save.disabled=false;save.textContent='Salvar cartão'};
+    const c={id:uid('c_'),t:'card',at:Date.now()};
+    try{c.img=await prepare(file.files[0])}catch{msg.textContent=IMG_ERR;retry();return}
+    mode='wallet';open=c.id;month=null;
+    if(!await put(c)){forget(c.img);mode='new';open=null;retry()}else render()};
+  view.append(el('div',{class:'panel'},el('h2',{},'Novo cartão'),form));
+}
+
+function renderCard(c){
+  const list=buys(c.id), now=today().slice(0,7);
+  month=month||now;
+  const[ld,desc]=field('Onde ou o quê',{id:'d',required:'',maxlength:'60',placeholder:'Ex.: Mercado'});
+  const[lv,val]=field('Valor total (R$)',{id:'v',required:'',inputmode:'decimal',placeholder:'0,00'});
+  const[lt,date]=field('Data',{id:'t',type:'date',required:''});date.value=today();
+  const times=el('select',{id:'x'},...Array.from({length:24},(_,i)=>el('option',{value:String(i+1)},i?`${i+1}x`:'À vista')));
+  const parse=()=>{let s=val.value.replace(/[R$\s]/g,'');
+    if(s.includes(','))s=s.replace(/\./g,'').replace(',','.');
+    else if(/^\d{1,3}(\.\d{3})+$/.test(s))s=s.replace(/\./g,'');
+    return Math.round(Number(s)*100)};
+  const save=el('button',{class:'btn'},'Registrar compra');
+  const form=el('form',{},ld,el('div',{class:'two'},lv,el('label',{},'Parcelas',times)),lt,save);
+  form.onsubmit=async ev=>{ev.preventDefault();
+    const cents=parse();
+    if(!(cents>0)){msg.textContent='Digite um valor maior que zero, como 45,90.';return}
+    save.disabled=true;month=date.value.slice(0,7);
+    if(!await put({id:uid('p_'),t:'buy',card:c.id,desc:desc.value.trim(),cents,n:+times.value,date:date.value,at:Date.now()}))save.disabled=false};
+
+  const bill=el('div',{class:'panel'});
+  function drawBill(){
+    const rows=list.filter(p=>p.date.startsWith(month));
+    const total=rows.reduce((s,p)=>s+p.cents,0);
+    const go=n=>()=>{month=addMonths(month,n);drawBill()};
+    bill.replaceChildren(
+      el('div',{class:'months'},el('button',{type:'button','aria-label':'Mês anterior',onclick:go(-1)},'‹'),
+        el('strong',{},monthName(month)),el('button',{type:'button','aria-label':'Próximo mês',onclick:go(1)},'›')),
+      el('div',{class:'total'},brl.format(total/100)),
+      rows.length?el('ul',{},...rows.map(p=>el('li',{},
+        el('div',{class:'d'},el('div',{},p.desc),el('div',{class:'muted'},
+          p.date.split('-').reverse().join('/')+(p.n>1?` · em ${p.n}x`:''))),
+        el('b',{},brl.format(p.cents/100)),
+        confirmBtn('×','Apagar?','',()=>drop([p.id])))))
+      :el('div',{class:'muted'},'Nenhuma compra neste mês.'));
+  }
+  drawBill();
+
+  const pick=el('input',{type:'file',accept:'image/*',hidden:''});
+  const change=el('button',{type:'button',class:'link',onclick:()=>pick.click()},c.img?'Trocar imagem':'Adicionar imagem');
+  pick.onchange=async()=>{if(!pick.files[0])return;change.disabled=true;change.textContent='Enviando…';
+    let img;try{img=await prepare(pick.files[0])}catch{msg.textContent=IMG_ERR;render();return}
+    const old=c.img;pick.value='';
+    if(await put({...c,img}))forget(old);else{forget(img);render()}};
+  const tools=el('div',{class:'row'},change,pick);
+
+  view.style.display='flex';view.style.flexDirection='column';view.style.gap='16px';
+  view.append(
+    el('button',{class:'link',style:'align-self:flex-start',onclick:()=>{open=null;msg.textContent='';render()}},'‹ Todos os cartões'),
+    cardEl(c,()=>{open=null;render()}),tools,
+    bill,
+    el('div',{class:'panel'},el('h2',{},'Nova compra'),form),
+    confirmBtn('Remover cartão','Toque de novo para apagar o cartão e as compras','link del',async()=>{open=null;await drop([...list.map(p=>p.id),c.id]);if(!items.some(i=>i.id===c.id))forget(c.img)}));
+}
+
+$('#add').onclick=()=>{mode='new';open=null;msg.textContent='';render();scrollTo(0,0)};
+
+(async()=>{
+  const useLocal=()=>{items=local.load();ready=true;render()};
+  try{
+    const db=await window.claude?.use('db'), user=await window.claude?.use('user');
+    const id=user&&await user.id();
+    if(!db||!id)return useLocal();
+    col=db.collection('data/users/'+id);
+    window.claude.use('assets').then(a=>{assets=a}).catch(()=>{});
+    const slow=setTimeout(()=>{if(!ready)msg.textContent='A carteira está demorando para carregar…'},10000);
+    col.onSnapshot(snap=>{
+      items=snap.docs.map(d=>({...d.data(),id:d.id}));
+      if(!ready||!snap.metadata.fromCache){clearTimeout(slow);msg.textContent=''}
+      ready=true;
+      /* não redesenhar por cima de um formulário em preenchimento */
+      if(![...view.querySelectorAll('input:not([type=date])')].some(i=>i.value))render();
+    },()=>{clearTimeout(slow);msg.textContent='Não foi possível carregar seus dados. Recarregue a página.'});
+  }catch{col=null;useLocal()}
+})();
+</script>
+<script>if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js');navigator.storage?.persist?.();</script>
+</body>
+</html>
